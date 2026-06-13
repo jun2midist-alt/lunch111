@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="전국 학교 급식 정보 조회 및 나만의 알러지 식단 필터링 서비스">
+  <title>급식메이트 - 오늘의 급식 및 알러지 필터링</title>
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-decorations">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <i data-lucide="utensils-cross"></i>
+        <h1>급식메이트</h1>
+      </div>
+      <p class="subtitle">오늘의 학교 급식과 나만의 맞춤형 알러지 안심 케어</p>
+    </header>
+
+    <!-- 학교 검색 및 선택 상태 바 -->
+    <section class="search-section" aria-label="학교 검색">
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="school-search-input" placeholder="학교 이름을 입력하세요 (예: 서울고, 반포초)" autocomplete="off">
+        <button id="search-clear-btn" class="clear-btn" type="button" aria-label="검색어 지우기">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="search-results" class="search-results-container hidden"></div>
+      
+      <!-- 선택된 학교 정보 표시 -->
+      <div id="selected-school-card" class="selected-school-card hidden">
+        <div class="school-info">
+          <i data-lucide="school" class="school-icon"></i>
+          <div>
+            <h2 id="current-school-name">학교를 선택해주세요</h2>
+            <p id="current-school-region">-</p>
+          </div>
+        </div>
+        <button id="change-school-btn" class="change-btn" type="button">
+          <i data-lucide="refresh-cw"></i> 학교 변경
+        </button>
+      </div>
+    </section>
+
+    <!-- 메인 네비게이션 탭 -->
+    <nav class="tab-navigation" aria-label="메인 메뉴">
+      <button class="tab-btn active" id="tab-meal-btn" data-tab="tab-meal">
+        <i data-lucide="calendar-days"></i>
+        <span>오늘의 급식</span>
+      </button>
+      <button class="tab-btn" id="tab-allergy-btn" data-tab="tab-allergy">
+        <i data-lucide="shield-alert"></i>
+        <span>알러지 관리</span>
+        <span id="active-allergy-badge" class="badge hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- 탭 콘텐츠 영역 -->
+    <main class="tab-content-container">
+      
+      <!-- 탭 1: 급식 정보 -->
+      <article id="tab-meal" class="tab-content active">
+        <div class="meal-controls">
+          <div class="date-picker-wrapper">
+            <button id="prev-day-btn" class="date-nav-btn" aria-label="이전 날짜"><i data-lucide="chevron-left"></i></button>
+            <input type="date" id="meal-date-picker" aria-label="조회 날짜 선택">
+            <button id="next-day-btn" class="date-nav-btn" aria-label="다음 날짜"><i data-lucide="chevron-right"></i></button>
+          </div>
+          <button id="today-btn" class="today-btn">오늘</button>
+        </div>
+
+        <!-- 급식 로딩 및 에러 상태 표시 -->
+        <div id="meal-status-message" class="status-message">
+          <i data-lucide="info" class="status-icon"></i>
+          <p>학교를 먼저 검색하고 선택해주세요.</p>
+        </div>
+
+        <!-- 급식 리스트 카드 영역 -->
+        <div id="meal-cards-grid" class="meal-cards-grid hidden">
+          <!-- 아침/점심/저녁 카드가 동적으로 렌더링됩니다 -->
+        </div>
+      </article>
+
+      <!-- 탭 2: 알러지 설정 -->
+      <article id="tab-allergy" class="tab-content">
+        <div class="allergy-intro">
+          <h2>알러지 케어 설정</h2>
+          <p>본인 또는 자녀의 알러지 유발 요소를 체크해 주세요. 급식 메뉴 중 해당 성분이 포함된 음식을 빨간색으로 표시하여 한눈에 식별할 수 있습니다.</p>
+        </div>
+
+        <!-- 커스텀 알러지 직접 추가 -->
+        <div class="custom-allergy-section">
+          <h3><i data-lucide="plus-circle"></i> 커스텀 알러지 검색어 추가</h3>
+          <p class="description">기본 19가지 식품 외에 피하고 싶은 식재료 단어를 입력하세요. (예: 오이, 당근, 가지)</p>
+          <form id="custom-allergy-form" class="custom-allergy-form">
+            <input type="text" id="custom-allergy-input" placeholder="예: 오이" required max="10">
+            <button type="submit" class="add-btn">추가</button>
+          </form>
+          <div id="custom-allergy-tags" class="custom-allergy-tags">
+            <!-- 사용자가 추가한 커스텀 태그가 들어감 -->
+          </div>
+        </div>
+
+        <!-- 기본 19가지 나이스 알러지 종류 -->
+        <div class="default-allergy-section">
+          <h3><i data-lucide="check-square"></i> 대표 알러지 유발 식품 (19종)</h3>
+          <div class="allergy-grid" id="default-allergy-grid">
+            <!-- 19가지 체크박스가 스위치 형태로 동적 생성됩니다 -->
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2026 급식메이트. 모든 급식 정보는 교육부 NICE Open API를 사용합니다.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Lucide 아이콘 초기화
+    lucide.createIcons();
+  </script>
+</body>
+</html>
